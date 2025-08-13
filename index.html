@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Менюи Регистратсияи Классикии 3D Premium</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .luxury-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .registration-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 25px;
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 100px rgba(255, 215, 0, 0.1);
+            transform: perspective(1000px) rotateX(5deg);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.320, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .registration-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            animation: rotate 6s linear infinite;
+            z-index: -1;
+        }
+
+        .registration-card:hover {
+            transform: perspective(1000px) rotateX(0deg) translateY(-10px);
+            box-shadow: 
+                0 35px 70px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 150px rgba(255, 215, 0, 0.2);
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFF 50%, #FFD700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 30px rgba(255, 215, 0, 0.5); }
+            to { text-shadow: 0 0 50px rgba(255, 215, 0, 0.8), 0 0 80px rgba(255, 215, 0, 0.3); }
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 18px 25px 18px 60px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 400;
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 300;
+        }
+
+        .form-input:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #FFD700;
+            box-shadow: 
+                0 0 20px rgba(255, 215, 0, 0.3),
+                inset 0 0 20px rgba(255, 215, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #FFD700;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .form-input:focus + .input-icon {
+            color: #fff;
+            transform: translateY(-50%) scale(1.1);
+            text-shadow: 0 0 10px #FFD700;
+        }
+
+        .password-strength {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak { 
+            background: linear-gradient(90deg, #ff4757, #ff6b7a);
+            width: 33%; 
+        }
+        .strength-medium { 
+            background: linear-gradient(90deg, #ffa502, #ffb142);
+            width: 66%; 
+        }
+        .strength-strong { 
+            background: linear-gradient(90deg, #2ed573, #7bed9f);
+            width: 100%; 
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%);
+            border: none;
+            border-radius: 15px;
+            color: #000;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 20px;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 15px 30px rgba(255, 215, 0, 0.4),
+                0 0 40px rgba(255, 215, 0, 0.3);
+            background: linear-gradient(135deg, #FFF 0%, #FFD700 50%, #FFF 100%);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #FFD700 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0;
+            }
+            50% { 
+                transform: translateY(-100px) rotate(180deg);
+                opacity: 1;
+            }
+        }
+
+        .cosmic-orb {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 215, 0, 0.8), rgba(255, 215, 0, 0.1));
+            animation: orbit 10s linear infinite;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+        }
+
+        .orb-1 {
+            width: 20px;
+            height: 20px;
+            top: 10%;
+            right: 10%;
+            animation-duration: 12s;
+        }
+
+        .orb-2 {
+            width: 15px;
+            height: 15px;
+            bottom: 20%;
+            left: 15%;
+            animation-duration: 8s;
+        }
+
+        .orb-3 {
+            width: 25px;
+            height: 25px;
+            top: 50%;
+            left: 5%;
+            animation-duration: 15s;
+        }
+
+        @keyframes orbit {
+            0% { transform: rotate(0deg) translateX(50px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(50px) rotate(-360deg); }
+        }
+
+        .validation-message {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .validation-success {
+            color: #2ed573;
+            opacity: 1;
+        }
+
+        .validation-error {
+            color: #ff4757;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .registration-card {
+                padding: 40px 30px;
+                margin: 20px;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+        }
+
+        .morphing-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: morph 8s ease-in-out infinite;
+            z-index: -2;
+        }
+
+        @keyframes morph {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg);
+                border-radius: 50%;
+            }
+            25% { 
+                transform: scale(1.2) rotate(90deg);
+                border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            }
+            50% { 
+                transform: scale(0.8) rotate(180deg);
+                border-radius: 70% 30% 30% 70% / 70% 70% 30% 30%;
+            }
+            75% { 
+                transform: scale(1.1) rotate(270deg);
+                border-radius: 40% 60% 60% 40% / 60% 40% 40% 60%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="luxury-container">
+        <div class="registration-card">
+            <div class="morphing-bg"></div>
+            <div class="floating-particles" id="particles"></div>
+            
+            <div class="cosmic-orb orb-1"></div>
+            <div class="cosmic-orb orb-2"></div>
+            <div class="cosmic-orb orb-3"></div>
+
+            <h1 class="title">РЕГИСТРАТСИЯ</h1>
+            
+            <form id="registrationForm">
+                <div class="form-group">
+                    <input type="tel" class="form-input" id="phone" placeholder="Рақами телефон" required>
+                    <i class="fas fa-phone input-icon"></i>
+                    <div class="validation-message" id="phoneValidation"></div>
+                </div>
+
+                <div class="form-group">
+                    <input type="email" class="form-input" id="email" placeholder="Почтаи электронӣ" required>
+                    <i class="fas fa-envelope input-icon"></i>
+                    <div class="validation-message" id="emailValidation"></div>
+                </div>
+
+                <div class="form-group">
+                    <input type="password" class="form-input" id="password" placeholder="Парол" required>
+                    <i class="fas fa-lock input-icon"></i>
+                    <div class="password-strength">
+                        <div class="strength-bar" id="strengthBar"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <input type="password" class="form-input" id="confirmPassword" placeholder="Тасдиқи парол" required>
+                    <i class="fas fa-shield-alt input-icon"></i>
+                    <div class="validation-message" id="confirmValidation"></div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-user-plus"></i>&nbsp;&nbsp;ЭҶОД КАРДАН
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Three.js 3D Background
+        let scene, camera, renderer, particles, geometry, material;
+        let mouseX = 0, mouseY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        function init3DBackground() {
+            const container = document.getElementById('canvas-container');
+            
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 10000);
+            camera.position.z = 1000;
+
+            renderer = new THREE.WebGLRenderer({ alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            // Create particles
+            geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            const colors = [];
+
+            for (let i = 0; i < 15000; i++) {
+                vertices.push(
+                    Math.random() * 4000 - 2000,
+                    Math.random() * 4000 - 2000,
+                    Math.random() * 4000 - 2000
+                );
+
+                const color = new THREE.Color();
+                color.setHSL(Math.random() * 0.1 + 0.1, 0.7, Math.random() * 0.5 + 0.5);
+                colors.push(color.r, color.g, color.b);
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            material = new THREE.PointsMaterial({
+                size: 3,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            // Add geometric shapes
+            addGeometricShapes();
+        }
+
+        function addGeometricShapes() {
+            // Golden torus
+            const torusGeometry = new THREE.TorusGeometry(100, 30, 16, 100);
+            const torusMaterial = new THREE.MeshBasicMaterial({
+                color: 0xFFD700,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.3
+            });
+            const torus = new THREE.Mesh(torusGeometry, torusMaterial);
+            torus.position.set(-300, 200, -500);
+            scene.add(torus);
+
+            // Rotating cube
+            const cubeGeometry = new THREE.BoxGeometry(80, 80, 80);
+            const cubeMaterial = new THREE.MeshBasicMaterial({
+                color: 0x4169E1,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.4
+            });
+            const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
+            cube.position.set(400, -200, -300);
+            scene.add(cube);
+
+            // Icosahedron
+            const icoGeometry = new THREE.IcosahedronGeometry(60, 1);
+            const icoMaterial = new THREE.MeshBasicMaterial({
+                color: 0xFFFFFF,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.2
+            });
+            const icosahedron = new THREE.Mesh(icoGeometry, icoMaterial);
+            icosahedron.position.set(0, -400, -800);
+            scene.add(icosahedron);
+
+            // Store references for animation
+            scene.userData = { torus, cube, icosahedron };
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = Date.now() * 0.00005;
+
+            particles.rotation.x = time * 0.5;
+            particles.rotation.y = time * 0.75;
+
+            if (scene.userData) {
+                scene.userData.torus.rotation.x += 0.01;
+                scene.userData.torus.rotation.y += 0.005;
+                
+                scene.userData.cube.rotation.x += 0.008;
+                scene.userData.cube.rotation.y += 0.012;
+                
+                scene.userData.icosahedron.rotation.x += 0.006;
+                scene.userData.icosahedron.rotation.z += 0.004;
+            }
+
+            camera.position.x += (mouseX - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+
+        // Mouse interaction
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX) * 2;
+            mouseY = (event.clientY - windowHalfY) * 2;
+        });
+
+        // Window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Floating particles
+        function createFloatingParticles() {
+            const particlesContainer = document.getElementById('particles');
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Form validation
+        const phoneInput = document.getElementById('phone');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+
+        phoneInput.addEventListener('input', validatePhone);
+        emailInput.addEventListener('input', validateEmail);
+        passwordInput.addEventListener('input', validatePassword);
+        confirmPasswordInput.addEventListener('input', validatePasswordMatch);
+
+        function validatePhone() {
+            const phone = phoneInput.value;
+            const phoneRegex = /^[\+]?[0-9\s\-\(\)]{8,}$/;
+            const validation = document.getElementById('phoneValidation');
+            
+            if (phone.length === 0) {
+                validation.className = 'validation-message';
+                validation.innerHTML = '';
+            } else if (phoneRegex.test(phone)) {
+                validation.className = 'validation-message validation-success';
+                validation.innerHTML = '<i class="fas fa-check"></i>';
+            } else {
+                validation.className = 'validation-message validation-error';
+                validation.innerHTML = '<i class="fas fa-times"></i>';
+            }
+        }
+
+        function validateEmail() {
+            const email = emailInput.value;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const validation = document.getElementById('emailValidation');
+            
+            if (email.length === 0) {
+                validation.className = 'validation-message';
+                validation.innerHTML = '';
+            } else if (emailRegex.test(email)) {
+                validation.className = 'validation-message validation-success';
+                validation.innerHTML = '<i class="fas fa-check"></i>';
+            } else {
+                validation.className = 'validation-message validation-error';
+                validation.innerHTML = '<i class="fas fa-times"></i>';
+            }
+        }
+
+        function validatePassword() {
+            const password = passwordInput.value;
+            const strengthBar = document.getElementById('strengthBar');
+            let strength = 0;
+            
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            strengthBar.className = 'strength-bar';
+            if (strength >= 3) {
+                strengthBar.classList.add('strength-strong');
+            } else if (strength >= 2) {
+                strengthBar.classList.add('strength-medium');
+            } else if (strength >= 1) {
+                strengthBar.classList.add('strength-weak');
+            }
+        }
+
+        function validatePasswordMatch() {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            const validation = document.getElementById('confirmValidation');
+            
+            if (confirmPassword.length === 0) {
+                validation.className = 'validation-message';
+                validation.innerHTML = '';
+            } else if (password === confirmPassword) {
+                validation.className = 'validation-message validation-success';
+                validation.innerHTML = '<i class="fas fa-check"></i>';
+            } else {
+                validation.className = 'validation-message validation-error';
+                validation.innerHTML = '<i class="fas fa-times"></i>';
+            }
+        }
+
+        // Form submission
+        document.getElementById('registrationForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Add success animation
+            const btn = document.querySelector('.submit-btn');
+            btn.innerHTML = '<i class="fas fa-check"></i>&nbsp;&nbsp;МУВАФФАҚ ШУД!';
+            btn.style.background = 'linear-gradient(135deg, #2ed573 0%, #7bed9f 100%)';
+            
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-user-plus"></i>&nbsp;&nbsp;ЭҶОД КАРДАН';
+                btn.style.background = 'linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%)';
+            }, 2000);
+        });
+
+        // Initialize everything
+        init3DBackground();
+        animate();
+        createFloatingParticles();
+
+        // Add mouse trail effect
+        document.addEventListener('mousemove', (e) => {
+            const trail = document.createElement('div');
+            trail.style.position = 'fixed';
+            trail.style.left = e.clientX + 'px';
+            trail.style.top = e.clientY + 'px';
+            trail.style.width = '4px';
+            trail.style.height = '4px';
+            trail.style.background = 'radial-gradient(circle, rgba(255,215,0,0.8) 0%, transparent 70%)';
+            trail.style.borderRadius = '50%';
+            trail.style.pointerEvents = 'none';
+            trail.style.zIndex = '999';
+            trail.style.animation = 'fadeOut 1s ease-out forwards';
+            
+            document.body.appendChild(trail);
+            
+            setTimeout(() => {
+                if (trail.parentNode) {
+                    trail.parentNode.removeChild(trail);
+                }
+            }, 1000);
+        });
+
+        // Add CSS for trail fade out
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                0% { 
+                    opacity: 1; 
+                    transform: scale(1); 
+                }
+                100% { 
+                    opacity: 0; 
+                    transform: scale(0.1); 
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
